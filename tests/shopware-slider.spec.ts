@@ -34,8 +34,19 @@ test.describe('Shopware Product Slider Accessibility', () => {
 
     // Scan specifically targeting the slider container selector to isolate findings
     const results = await new AxeBuilder({ page })
+      .options({ rules: { 'target-size': { enabled: true } } })
+      // Include WCAG 2.0/2.1 A/AA rules and axe-core's opt-in WCAG 2.2 AA rules.
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .include('[data-gallery-slider="true"]')
       .analyze();
+
+    const evaluatedRules = [
+      ...results.violations,
+      ...results.passes,
+      ...results.incomplete,
+      ...results.inapplicable,
+    ];
+    expect(evaluatedRules.some(({ id }) => id === 'target-size')).toBe(true);
 
     // Log the details of the violations nicely before asserting
     if (results.violations.length > 0) {

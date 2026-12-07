@@ -1,6 +1,6 @@
 # Shopware Product Slider Accessibility Audit Report (WCAG 2.2)
 
-**Date:** December 2, 2026  
+**Date:** December 7, 2026
 **Target URL:** [Shopware Store Product Page](https://store.shopware.com/en/xante74111331689m/last-seen-products-slider.html)  
 **Target Component:** `[data-gallery-slider="true"]`  
 **Test Runners:** Playwright (`chromium`, `firefox`, `webkit`) + `@axe-core/playwright`  
@@ -11,12 +11,13 @@
 
 | Test Case | Chromium | Firefox | WebKit | Status |
 | :--- | :---: | :---: | :---: | :--- |
-| **Automated WCAG Scan (`axe-core`)** | ❌ Failed | ❌ Failed | ❌ Failed | 2 Violation Rules Found (7 total DOM nodes) |
-| **Keyboard Navigation & Focus Management** | ✅ Passed | ✅ Passed | ✅ Passed | Passed for tested navigation controls |
+| **Automated WCAG 2.2 Scan (`axe-core`)** | ❌ Failed | ❌ Failed | ❌ Failed | 2 violation rules found (7 total DOM nodes); no `target-size` violation reported |
+| **Keyboard Accessibility & Focus Management** | ✅ Passed | ✅ Passed | ✅ Passed | Passed for tested navigation controls |
 
-- **Total Run Time:** `16.5s` (`3 passed`, `3 failed`).
-- **Functional Keyboard Navigation** (`Tab` / `Shift+Tab` / `Enter` across pagination dots, `Next`, and `Previous` controls) passed in all three browser engines.
-- **Automated Accessibility Scan** failed identically across Chromium, Firefox, and WebKit due to **2 WCAG 2.2 Level A violations** (`aria-hidden-focus` and `button-name`).
+- **Total Run Time:** `15.0s` (`3 passed`, `3 failed`; two accessibility tests in each of three browsers).
+- **Keyboard Accessibility** (`Tab` / `Shift+Tab` / `Enter` across pagination dots, `Next`, and `Previous` controls) passed in all three browser engines.
+- **Automated axe-core Scan** failed identically across Chromium, Firefox, and WebKit due to `aria-hidden-focus` and `button-name`, affecting 7 DOM nodes. The scan explicitly enabled the WCAG 2.2 AA `target-size` rule; it reported no violation for that rule.
+- **Overall WCAG 2.2 result:** the tested slider does **not** pass this audit while these violations remain. The scan covers automated rules only; see Section 4 for criteria requiring manual review. This component-level report is not a full-page WCAG conformance claim.
 
 ---
 
@@ -126,7 +127,6 @@ The gallery expand/fullscreen trigger button has no visible text, `aria-label`, 
 | Perceivable | **1.4.11 Non-text Contrast** | AA | **Not Tested (Manual Review)** | Contrast of Prev/Next icons, Expand icon, pagination dots, and focus indicators against backgrounds requires manual contrast measurement. |
 | Perceivable | **1.4.12 Text Spacing** | AA | **Met** | `axe-core` `avoid-inline-spacing` passed (`1` node checked). |
 | Perceivable | **1.4.13 Content on Hover or Focus** | AA | **Not Tested (Manual Review)** | Tooltip/magnifier behavior on hover/focus requires manual verification. |
-
 | Operable | **2.1.1 Keyboard** | A | **Met (Tested Controls)** | Playwright keyboard test passed for pagination dots, `Next`, and `Previous` (`Tab`/`Shift+Tab`/`Enter`). Note: hidden slides still expose `tabindex="0"` images (`aria-hidden-focus`), and the expand button / zoom modal were not exercised by keyboard tests. |
 | Operable | **2.1.2 No Keyboard Trap** | A | **Met** | Verified in Playwright keyboard navigation test; focus moves through controls and exits cleanly when `Prev` hides on slide 1. |
 | Operable | **2.1.3 Keyboard (No Exception)** | AAA | **Not Tested (Manual Review)** | Magnifier zoom interaction and full modal keyboard support not verified. |
@@ -160,8 +160,7 @@ The gallery expand/fullscreen trigger button has no visible text, `aria-label`, 
 | Operable | **2.5.5 Target Size (Enhanced)** | AAA | **Not Met** | Pagination dots (`.base-slider-dot`) measure `16×16` px (< `44×44` px) and expand button measures `42×40` px (< `44×44` px). (`Prev`/`Next` pass at `48×48` px.) |
 | Operable | **2.5.6 Concurrent Input Mechanisms** | AAA | **Not Tested (Manual Review)** | Switching seamlessly between mouse, touch, and keyboard not tested. |
 | Operable | **2.5.7 Dragging Movements** *(WCAG 2.2)* | AA | **Met** | Slide navigation does not require dragging; single-pointer `Next`, `Prev`, and pagination dot buttons are provided. |
-| Operable | **2.5.8 Target Size (Minimum)** *(WCAG 2.2)* | AA | **Met** | `axe-core` `target-size` rule passed (`9` nodes): `Prev`/`Next` (`48×48` px), Expand (`42×40` px), `Load video` (`118.8×40` px), and `16×16` px pagination dots satisfy spacing exceptions. |
-
+| Operable | **2.5.8 Target Size (Minimum)** *(WCAG 2.2)* | AA | **Met** | `axe-core` `target-size` rule was explicitly enabled and produced no violation in the December 7 run. Previous measurements recorded `Prev`/`Next` (`48×48` px), Expand (`42×40` px), `Load video` (`118.8×40` px), and `16×16` px pagination dots; spacing exceptions were applied. |
 | Understandable | **3.1.1 Language of Page** | A | **N/A (Component Scope)** | Page-level criterion (`html-has-lang` / `html-lang-valid` inapplicable to component scan). |
 | Understandable | **3.1.2 Language of Parts** | AA | **N/A (Component Scope)** | `axe-core` `valid-lang` was `inapplicable` (no `lang` overrides inside slider). |
 | Understandable | **3.1.3 Unusual Words** | AAA | **N/A (Component Scope)** | No idioms/jargon prose in the slider. |
@@ -183,11 +182,9 @@ The gallery expand/fullscreen trigger button has no visible text, `aria-label`, 
 | Understandable | **3.3.7 Redundant Entry** *(WCAG 2.2)* | A | **N/A (Component Scope)** | No multi-step form/process entry in the slider. |
 | Understandable | **3.3.8 Accessible Authentication (Minimum)** *(WCAG 2.2)* | AA | **N/A (Component Scope)** | No authentication flow in the slider. |
 | Understandable | **3.3.9 Accessible Authentication (Enhanced)** *(WCAG 2.2)* | AAA | **N/A (Component Scope)** | No authentication flow in the slider. |
-
 | Robust | *4.1.1 Parsing* *(Removed in WCAG 2.2)* | A | *Obsolete / Removed* | Removed in WCAG 2.2 (`duplicate-id-aria` still passed in `axe-core`). |
 | Robust | **4.1.2 Name, Role, Value** | A | **Not Met** | **Failed `axe-core`**: `aria-hidden-focus` (6 nodes) and `button-name` (1 node on `.base-slider-custom-controls-expand`). Also `aria-prohibited-attr` marked `incomplete` on `.gallery-slider-controls`. Other ARIA checks (`aria-roles`, `aria-valid-attr`, `aria-required-attr`, `nested-interactive`) passed. |
 | Robust | **4.1.3 Status Messages** | AA | **Not Tested (Manual Review)** | `aria-live` is not present (`null`) on `[data-gallery-slider="true"]`; screen reader announcement of slide changes relies on button/dot state updates and needs manual verification. |
-
 ## 5. Summary of WCAG 2.2 Compliance Status
 
 | Status | Count | Criteria |

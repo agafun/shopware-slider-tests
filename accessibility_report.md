@@ -21,7 +21,7 @@
 - **Automated axe-core Scan** failed identically across Chromium, Firefox, and WebKit due to `aria-hidden-focus` and `button-name`, affecting 7 DOM nodes. The scan explicitly enabled the WCAG 2.2 AA `target-size` rule; it reported no violation for that rule.
 - **ARC Toolkit** reported additional issue categories beyond axe-core. Several findings overlap with the axe-core results (`aria-hidden` focusable content and the unnamed expand control); others concern the controls container's ARIA, SVG semantics, duplicate IDs, and an image in the tab order. See Section 4 for details and source attribution.
 - **Manual keyboard review** found a broken “Skip image gallery” link, focus stops on every slide including hidden ones before the controls, and no visible focus indicator on Next, Previous, or Close when expanded. See Section 5.
-- **Overall WCAG 2.2 result:** the tested page/component does **not** pass this audit. Findings include failures involving images of text, bypassing blocks, focus order, visible focus, target size, and accessible names/roles. Automated and supplied manual/tool results do not cover every criterion; see Section 6 for the full assessment. This is not a full-page conformance claim.
+- **Overall WCAG 2.2 result:** the tested page/component does **not** pass this audit. Findings include failures involving images of text, animation from interactions, bypassing blocks, focus order, visible focus, target size, and accessible names/roles. Automated and supplied manual/tool results do not cover every criterion; see Section 6 for the full assessment. This is not a full-page conformance claim.
 
 ---
 
@@ -134,7 +134,7 @@ The observed sequence is the skip link, every slide (including slides that are n
 
 ### 5.3 No visible focus indicator on gallery controls (WCAG 2.2 SC 2.4.7, AA; follow-up for SC 2.4.13, AAA)
 
-No visible keyboard focus was observed on Next, Previous, or Close when the gallery is expanded, so SC 2.4.7 is not met. Add a visible `:focus-visible` indicator. Once present, measure its area and contrast to assess SC 2.4.13; those properties cannot be assessed while there is no visible indicator.
+No visible keyboard focus was observed on Next, Previous, or Close when the gallery is expanded, so SC 2.4.7 is not met. The lack of any visible indicator also means SC 2.4.13 is not met: the indicator cannot meet the required minimum area or contrast when it is absent. Add a visible `:focus-visible` indicator that meets both criteria.
 
 ---
 
@@ -145,7 +145,7 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 > Statuses reflect **component-level observations** on `[data-gallery-slider="true"]` from axe-core scans, Playwright keyboard accessibility checks, the supplied ARC Toolkit findings, and DOM inspection. The automated scan selects WCAG 2.0 and 2.1 A/AA tags and the WCAG 2.2 AA tag; axe-core's `target-size` rule is enabled explicitly because it is disabled by default. This does not assess every success criterion. Manual review is still required, and this report is not a WCAG conformance claim:
 > - **Met**: No violation was found in the cited automated checks or manual review for the criterion.
 > - **Not Met**: Verified failure observed in automated scans, ARC findings, or manual keyboard review.
-> - **Not Tested (Manual Review)**: Cannot be fully verified by automated DOM/Playwright checks alone.
+> - **Not Tested**: The available evidence is insufficient to determine whether the criterion is met.
 > - **N/A**: Content type does not exist inside `[data-gallery-slider="true"]` (or is page-level outside the slider component).
 
 <table>
@@ -168,9 +168,9 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 <tr><td><strong>1.3.1 Info and Relationships</strong></td><td>A</td><td><strong>Not Tested (Manual Review)</strong></td><td>Slider container has <code>role="region"</code> and <code>aria-label</code>, but slide grouping/current-slide semantics (<code>aria-current</code>/<code>aria-selected</code> on dots, <code>aria-roledescription="carousel"</code>) require manual semantic review.</td></tr>
 <tr><td><strong>1.3.2 Meaningful Sequence</strong></td><td>A</td><td><strong>Met</strong></td><td>Manual review found no violation in the meaningful sequence of the slider content and controls.</td></tr>
 <tr><td><strong>1.3.3 Sensory Characteristics</strong></td><td>A</td><td><strong>Met</strong></td><td>Manual review found no violation.</td></tr>
-<tr><td><strong>1.3.4 Orientation</strong></td><td>AA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Suite ran only at desktop viewport (<code>1280×720</code>); portrait vs. landscape locking not tested.</td></tr>
+<tr><td><strong>1.3.4 Orientation</strong></td><td>AA</td><td><strong>Met</strong></td><td>Manual testing found no orientation-related violation.</td></tr>
 <tr><td><strong>1.3.5 Identify Input Purpose</strong></td><td>AA</td><td><strong>N/A</strong></td><td><code>axe-core</code> <code>autocomplete-valid</code> was <code>inapplicable</code> (no user-input form fields in the slider).</td></tr>
-<tr><td><strong>1.3.6 Identify Purpose</strong></td><td>AAA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Programmatic landmark/icon purpose identification beyond standard ARIA is not tested.</td></tr>
+<tr><td><strong>1.3.6 Identify Purpose</strong></td><td>AAA</td><td><strong>Not Met</strong></td><td>The gallery expand/fullscreen button has no programmatic name. Its purpose therefore cannot be programmatically determined; axe-core reports this as <code>button-name</code>. Give the button a descriptive accessible name, such as “Expand image gallery.”</td></tr>
 <tr><td><strong>1.4.1 Use of Color</strong></td><td>A</td><td><strong>Met</strong></td><td>Manual review found no violation.</td></tr>
 <tr><td><strong>1.4.2 Audio Control</strong></td><td>A</td><td><strong>N/A</strong></td><td><code>axe-core</code> <code>no-autoplay-audio</code> was <code>inapplicable</code> (no autoplaying audio in slider).</td></tr>
 <tr><td><strong>1.4.3 Contrast (Minimum)</strong></td><td>AA</td><td><strong>Met</strong></td><td>Manual contrast check with the WCAG Color Contrast Checker found no violation.</td></tr>
@@ -180,16 +180,16 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 <tr><td><strong>1.4.7 Low or No Background Audio</strong></td><td>AAA</td><td><strong>N/A</strong></td><td>No audio tracks present in the slider.</td></tr>
 <tr><td><strong>1.4.8 Visual Presentation</strong></td><td>AAA</td><td><strong>N/A</strong></td><td>Slider component does not contain blocks of prose text.</td></tr>
 <tr><td><strong>1.4.9 Images of Text (No Exception)</strong></td><td>AAA</td><td><strong>Not Met</strong></td><td>Within the audited gallery, screenshots include text rendered as pixels. This AAA criterion has no essential exception for images of text. Replace or supplement the screenshot text with scalable HTML text, for example a list of options and configuration steps in the slide description or beside the gallery.</td></tr>
-<tr><td><strong>1.4.10 Reflow</strong></td><td>AA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Reflow at 320 CSS px width was not tested by the suite.</td></tr>
+<tr><td><strong>1.4.10 Reflow</strong></td><td>AA</td><td><strong>Met</strong></td><td>Manual testing found no reflow-related violation.</td></tr>
 <tr><td><strong>1.4.11 Non-text Contrast</strong></td><td>AA</td><td><strong>Met</strong></td><td>Manual non-text contrast check with the WCAG Color Contrast Checker found no violation.</td></tr>
-<tr><td><strong>1.4.12 Text Spacing</strong></td><td>AA</td><td><strong>Met</strong></td><td><code>axe-core</code> <code>avoid-inline-spacing</code> passed (<code>1</code> node checked).</td></tr>
+<tr><td><strong>1.4.12 Text Spacing</strong></td><td>AA</td><td><strong>N/A</strong></td><td>No text content is present within the slider to assess against this criterion.</td></tr>
 <tr><td><strong>1.4.13 Content on Hover or Focus</strong></td><td>AA</td><td><strong>Met</strong></td><td>Manual review of content shown on hover or focus found no violation.</td></tr>
 </tbody>
 <tbody>
 <tr><th colspan="4" scope="rowgroup">Principle 2: Operable</th></tr>
 <tr><td><strong>2.1.1 Keyboard</strong></td><td>A</td><td><strong>Met</strong></td><td>Playwright checks passed for keyboard operation of the pagination dots, <code>Next</code>, and <code>Previous</code>. Manual keyboard testing found no keyboard accessibility issues.</td></tr>
 <tr><td><strong>2.1.2 No Keyboard Trap</strong></td><td>A</td><td><strong>Met</strong></td><td>Verified in Playwright keyboard navigation test; focus moves through controls and exits cleanly when <code>Prev</code> hides on slide 1.</td></tr>
-<tr><td><strong>2.1.3 Keyboard (No Exception)</strong></td><td>AAA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Magnifier zoom interaction and full modal keyboard support not verified.</td></tr>
+<tr><td><strong>2.1.3 Keyboard (No Exception)</strong></td><td>AAA</td><td><strong>Met</strong></td><td>Manual testing found no keyboard accessibility violation.</td></tr>
 <tr><td><strong>2.1.4 Character Key Shortcuts</strong></td><td>A</td><td><strong>N/A</strong></td><td>No single-character key shortcuts observed on the slider.</td></tr>
 <tr><td><strong>2.2.1 Timing Adjustable</strong></td><td>A</td><td><strong>N/A</strong></td><td><code>axe-core</code> <code>meta-refresh</code> was <code>inapplicable</code>; no session/slider timeout observed.</td></tr>
 <tr><td><strong>2.2.2 Pause, Stop, Hide</strong></td><td>A</td><td><strong>N/A</strong></td><td><code>axe-core</code> <code>blink</code>/<code>marquee</code> were <code>inapplicable</code>; slider does not auto-rotate.</td></tr>
@@ -199,20 +199,20 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 <tr><td><strong>2.2.6 Timeouts</strong></td><td>AAA</td><td><strong>N/A</strong></td><td>No user data entry or timeout in the slider.</td></tr>
 <tr><td><strong>2.3.1 Three Flashes or Below Threshold</strong></td><td>A</td><td><strong>Met</strong></td><td>No flashing content observed in the slider.</td></tr>
 <tr><td><strong>2.3.2 Three Flashes</strong></td><td>AAA</td><td><strong>Met</strong></td><td>No flashing content observed in the slider.</td></tr>
-<tr><td><strong>2.3.3 Animation from Interactions</strong></td><td>AAA</td><td><strong>Not Tested (Manual Review)</strong></td><td><code>prefers-reduced-motion</code> behavior for slide transitions was not tested.</td></tr>
+<tr><td><strong>2.3.3 Animation from Interactions</strong></td><td>AAA</td><td><strong>Not Met</strong></td><td>Manual testing found that every <code>Next</code>/<code>Previous</code> activation animates the slide transition. Enabling <code>prefers-reduced-motion: reduce</code> does not disable the movement, and no other mechanism is available to turn off the animation.</td></tr>
 <tr><td><strong>2.4.1 Bypass Blocks</strong></td><td>A</td><td><strong>Not Met</strong></td><td>Manual keyboard review found that “Skip image gallery” points to a fragment ID that does not exist on the page, so it cannot bypass the gallery.</td></tr>
 <tr><td><strong>2.4.2 Page Titled</strong></td><td>A</td><td><strong>N/A</strong></td><td>Page-level criterion (<code>document-title</code> inapplicable to component scan).</td></tr>
 <tr><td><strong>2.4.3 Focus Order</strong></td><td>A</td><td><strong>Not Met</strong></td><td>Manual keyboard review found the sequence moves from the skip link through all slides, including hidden slides, before reaching Expand and Next. After the visible slide, users should reach the gallery controls without tabbing through every hidden slide. ARC also flags a focusable image without an interactive role.</td></tr>
 <tr><td><strong>2.4.4 Link Purpose (In Context)</strong></td><td>A</td><td><strong>N/A</strong></td><td><code>axe-core</code> <code>link-name</code> was <code>inapplicable</code> (no <code>&lt;a&gt;</code> links inside the slider).</td></tr>
 <tr><td><strong>2.4.5 Multiple Ways</strong></td><td>AA</td><td><strong>N/A</strong></td><td>Site-level navigation criterion.</td></tr>
-<tr><td><strong>2.4.6 Headings and Labels</strong></td><td>AA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Expand button has no label; other buttons (<code>Previous</code>, <code>Next</code>, <code>Show image X of 7</code>) have descriptive <code>aria-label</code>s.</td></tr>
+<tr><td><strong>2.4.6 Headings and Labels</strong></td><td>AA</td><td><strong>Met</strong></td><td>Manual review found no issues with the labels of existing slider controls.</td></tr>
 <tr><td><strong>2.4.7 Focus Visible</strong></td><td>AA</td><td><strong>Not Met</strong></td><td>Manual keyboard review found no visible focus indicator on <code>Next</code>, <code>Previous</code>, or <code>Close</code> when the gallery is expanded.</td></tr>
 <tr><td><strong>2.4.8 Location</strong></td><td>AAA</td><td><strong>N/A</strong></td><td>Site-level breadcrumb/navigation criterion.</td></tr>
 <tr><td><strong>2.4.9 Link Purpose (Link Only)</strong></td><td>AAA</td><td><strong>N/A</strong></td><td>No links in the slider (<code>identical-links-same-purpose</code> inapplicable).</td></tr>
 <tr><td><strong>2.4.10 Section Headings</strong></td><td>AAA</td><td><strong>N/A</strong></td><td>Component contains no prose sections/headings.</td></tr>
-<tr><td><strong>2.4.11 Focus Not Obscured (Minimum)</strong> <em>(WCAG 2.2)</em></td><td>AA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Requires visual/bounding-box verification across sticky headers/overlays during keyboard tabbing.</td></tr>
-<tr><td><strong>2.4.12 Focus Not Obscured (Enhanced)</strong> <em>(WCAG 2.2)</em></td><td>AAA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Requires manual verification that focused controls are 100% unobscured.</td></tr>
-<tr><td><strong>2.4.13 Focus Appearance</strong> <em>(WCAG 2.2)</em></td><td>AAA</td><td><strong>Not Tested (Manual Review)</strong></td><td>No visible focus indicator was observed on <code>Next</code>, <code>Previous</code>, or <code>Close</code> when expanded, so SC 2.4.7 is not met. Assess this criterion's indicator area and contrast after a visible focus style is added.</td></tr>
+<tr><td><strong>2.4.11 Focus Not Obscured (Minimum)</strong> <em>(WCAG 2.2)</em></td><td>AA</td><td><strong>Not Tested</strong></td><td>Because keyboard focus is not visible on the tested controls, it is not possible to determine whether the focus is obscured.</td></tr>
+<tr><td><strong>2.4.12 Focus Not Obscured (Enhanced)</strong> <em>(WCAG 2.2)</em></td><td>AAA</td><td><strong>Not Tested</strong></td><td>Because keyboard focus is not visible on the tested controls, it is not possible to determine whether the focus is obscured.</td></tr>
+<tr><td><strong>2.4.13 Focus Appearance</strong> <em>(WCAG 2.2)</em></td><td>AAA</td><td><strong>Not Met</strong></td><td>No visible focus indicator was observed on <code>Next</code>, <code>Previous</code>, or <code>Close</code> when expanded. With no indicator, the minimum area and contrast requirements cannot be met.</td></tr>
 <tr><td><strong>2.5.1 Pointer Gestures</strong></td><td>A</td><td><strong>Met</strong></td><td>Multi-point/path gestures are not required; single clicks/taps on <code>Next</code>, <code>Prev</code>, and dots navigate slides.</td></tr>
 <tr><td><strong>2.5.2 Pointer Cancellation</strong></td><td>A</td><td><strong>Met</strong></td><td>Manual review found no violation.</td></tr>
 <tr><td><strong>2.5.3 Label in Name</strong></td><td>A</td><td><strong>Not Tested (Manual Review)</strong></td><td>Buttons are icon-only (<code>Previous</code>, <code>Next</code>) or lack names (expand button); <code>Load video</code> button text matches its <code>title</code>.</td></tr>
@@ -234,7 +234,7 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 <tr><td><strong>3.2.2 On Input</strong></td><td>A</td><td><strong>Met</strong></td><td>Playwright checks and manual review found no violation.</td></tr>
 <tr><td><strong>3.2.3 Consistent Navigation</strong></td><td>AA</td><td><strong>N/A</strong></td><td>Multi-page consistency criterion.</td></tr>
 <tr><td><strong>3.2.4 Consistent Identification</strong></td><td>AA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Cross-page consistency of slider controls not tested.</td></tr>
-<tr><td><strong>3.2.5 Change on Request</strong></td><td>AAA</td><td><strong>Not Tested (Manual Review)</strong></td><td>Full component interaction across modal/video triggers not tested.</td></tr>
+<tr><td><strong>3.2.5 Change on Request</strong></td><td>AAA</td><td><strong>Met</strong></td><td>Slide transitions occur only after the user activates a navigation control. Focusing or hovering over controls does not change the view; activating <code>Next</code> or <code>Previous</code> causes only the requested slide change.</td></tr>
 <tr><td><strong>3.2.6 Consistent Help</strong> <em>(WCAG 2.2)</em></td><td>A</td><td><strong>N/A</strong></td><td>Page/site-level help mechanism placement criterion.</td></tr>
 <tr><td><strong>3.3.1 Error Identification</strong></td><td>A</td><td><strong>N/A</strong></td><td>No form validation or user input in the slider.</td></tr>
 <tr><td><strong>3.3.2 Labels or Instructions</strong></td><td>A</td><td><strong>N/A</strong></td><td>No form input fields (<code>form-field-multiple-labels</code> inapplicable).</td></tr>
@@ -260,14 +260,14 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 
 | Status | Count | Criteria |
 | :--- | :---: | :--- |
-| **Not Met** | **8** | `1.1.1` (A), `1.4.5` (AA), `1.4.9` (AAA), `2.4.1` (A), `2.4.3` (A), `2.4.7` (AA), `2.5.5` (AAA), `4.1.2` (A) |
-| **Met** | **19** | `1.3.2`, `1.3.3`, `1.4.1`, `1.4.3`, `1.4.6`, `1.4.11`, `1.4.12`, `1.4.13`, `2.1.1`, `2.1.2`, `2.2.3`, `2.3.1`, `2.3.2`, `2.5.1`, `2.5.2`, `2.5.7`, `2.5.8`, `3.2.1`, `3.2.2` |
-| **Not Tested (Manual Review)** | **15** | `1.3.1`, `1.3.4`, `1.3.6`, `1.4.10`, `2.1.3`, `2.3.3`, `2.4.6`, `2.4.11`, `2.4.12`, `2.4.13`, `2.5.3`, `2.5.6`, `3.2.4`, `3.2.5`, `4.1.3` |
-| **N/A** | **44** | Media, form/auth, page-level, and timing criteria not present or applicable to the audited content *(plus `4.1.1` removed in WCAG 2.2)* |
+| **Not Met** | **11** | `1.1.1` (A), `1.3.6` (AAA), `1.4.5` (AA), `1.4.9` (AAA), `2.3.3` (AAA), `2.4.1` (A), `2.4.3` (A), `2.4.7` (AA), `2.4.13` (AAA), `2.5.5` (AAA), `4.1.2` (A) |
+| **Met** | **23** | `1.3.2`, `1.3.3`, `1.3.4`, `1.4.1`, `1.4.3`, `1.4.6`, `1.4.10`, `1.4.11`, `1.4.13`, `2.1.1`, `2.1.2`, `2.1.3`, `2.2.3`, `2.3.1`, `2.3.2`, `2.4.6`, `2.5.1`, `2.5.2`, `2.5.7`, `2.5.8`, `3.2.1`, `3.2.2`, `3.2.5` |
+| **Not Tested** | **7** | `1.3.1`, `2.4.11`, `2.4.12`, `2.5.3`, `2.5.6`, `3.2.4`, `4.1.3` |
+| **N/A** | **45** | `1.4.12` (no text in the slider), plus media, form/auth, page-level, and timing criteria not present or applicable to the audited content *(plus `4.1.1` removed in WCAG 2.2)* |
 
-*(Counts total 86 active WCAG 2.2 criteria: 8 + 19 + 15 + 44 = 86.)*
+*(Counts total 86 active WCAG 2.2 criteria: 11 + 23 + 7 + 45 = 86.)*
 
-ARC adds detail to the **Not Met** criteria `1.1.1` and `4.1.2`, including SVG semantics, prohibited ARIA, and duplicate IDs. Review of the product screenshots found text rendered as pixels without equivalent text content, so `1.4.5` (AA) and `1.4.9` (AAA) are recorded as **Not Met**; the AAA criterion has no essential exception. Provide the settings and configuration steps as scalable HTML text; keep the screenshots as visual supplements and give them appropriate `alt` text for `1.1.1`. Manual keyboard findings establish additional failures at `2.4.1`, `2.4.3`, and `2.4.7`. Manual review found no violations for `1.3.2`, `1.3.3`, `1.4.1`, `1.4.3`, `1.4.6`, `1.4.11`, `1.4.13`, `2.1.1`, `2.5.2`, `3.2.1`, and `3.2.2`; these are recorded as **Met**. The 2.4.3 failure also confirms that the passing Playwright sequence covered only the gallery controls it exercised. Reassess criterion `2.4.13` after adding a visible focus indicator. The criteria counts are counts of success criteria, not counts of tool findings.
+ARC adds detail to the **Not Met** criteria `1.1.1` and `4.1.2`, including SVG semantics, prohibited ARIA, and duplicate IDs. The unnamed gallery expand button also means its purpose is not programmatically determinable, so `1.3.6` (AAA) is recorded as **Not Met**; add a descriptive accessible name to the button. Review of the product screenshots found text rendered as pixels without equivalent text content, so `1.4.5` (AA) and `1.4.9` (AAA) are recorded as **Not Met**; the AAA criterion has no essential exception. Criterion `2.3.3` is also **Not Met**: manual testing found that slide transitions always animate and cannot be disabled with `prefers-reduced-motion` or another control. Provide the settings and configuration steps as scalable HTML text; keep the screenshots as visual supplements and give them appropriate `alt` text for `1.1.1`. Manual keyboard findings establish additional failures at `2.4.1`, `2.4.3`, `2.4.7`, and `2.4.13`; 2.4.13 fails because no focus indicator is visible, so the required area and contrast are absent. Criteria `2.4.11` and `2.4.12` remain **Not Tested**, because an invisible focus cannot be assessed to determine whether it is obscured. Manual review found no violations for `1.3.2`, `1.3.3`, `1.3.4`, `1.4.1`, `1.4.3`, `1.4.6`, `1.4.10`, `1.4.11`, `1.4.13`, `2.1.1`, `2.1.3`, `2.4.6`, `2.5.2`, `3.2.1`, `3.2.2`, and `3.2.5`; these are recorded as **Met**. Criterion `1.4.12` is **N/A** because there is no text in the slider. The 2.4.3 failure also confirms that the passing Playwright sequence covered only the gallery controls it exercised. The criteria counts are counts of success criteria, not counts of tool findings.
 
 ---
 
@@ -277,6 +277,7 @@ ARC adds detail to the **Not Met** criteria `1.1.1` and `4.1.2`, including SVG s
 2. **Keep Hidden Slides Out of the Tab Order (`2.4.3`, `4.1.2` — Serious):** Use `inert` or remove descendants from the tab order while slides have `aria-hidden="true"`; restore interaction only for the active slide so focus reaches Expand and Next immediately after the visible slide.
 3. **Add Visible Focus Indicators (`2.4.7`, `2.4.13`):** Provide a clear, high-contrast `:focus-visible` style for Next, Previous, and Close in the expanded gallery.
 4. **Replace or Supplement Images of Text (`1.4.5`, `1.4.9`):** Present screenshot text as scalable HTML, for example as a list of options and configuration steps in the slide description or beside the gallery. Keep screenshots as visual supplements with appropriate `alt` text for `1.1.1`. If an instructional video covers the same path, ensure the configuration steps are also clearly available as text on the page.
+5. **Respect Reduced Motion (`2.3.3`):** Disable or substantially reduce slide transition animation when `prefers-reduced-motion: reduce` is active, and provide a control to turn off non-essential motion.
 4. **Name the Expand Control and Handle Its SVG (`4.1.2`, `1.1.1` — Critical):** Give `.gallery-slider-custom-controls-expand` an accessible name. Mark its icon decorative if the button name already communicates the action; otherwise give the SVG an accessible image name. Also name zoom controls when the modal is open.
 5. **Give the Controls Container Valid Semantics (`4.1.2`):** Use a labelled `role="group"` or navigation landmark for `.gallery-slider-controls`, or remove its unsupported `aria-label`.
 6. **Correct Image Keyboard Behavior (`4.1.2`):** Remove `tabindex="0"` from non-interactive images. If an image activates zoom, implement it as a named keyboard-operable control.

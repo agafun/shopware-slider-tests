@@ -1,84 +1,27 @@
 # Shopware Product Slider Accessibility Audit Report (WCAG 2.2)
 
-**Date:** December 7, 2026
+**Automated test date:** December 7, 2026
+
+**Manual test period:** December 7–9, 2026
 **Target URL:** [Shopware Store Product Page](https://store.shopware.com/en/xante74111331689m/last-seen-products-slider.html)  
 **Target Component:** `[data-gallery-slider="true"]`  
 **Test Runners:** Playwright (`chromium`, `firefox`, `webkit`) + `@axe-core/playwright`  
 
-**Audit context and sources:** This is an ongoing, component-level WCAG 2.2 audit. Automated axe-core results and Playwright keyboard checks come from the run dated December 7, 2026. WCAG Color Contrast Checker was used for manual checks of contrast-related criteria (1.4.3, 1.4.6, and 1.4.11); its results are noted in the criteria table. ARC Toolkit findings in Section 4 and manual keyboard findings in Section 5 were supplied separately; their run date and browser were not provided. Findings from different sources may overlap, and each is identified by source so that no single tool is presented as a complete WCAG assessment.
+**Audit context and sources:** This is an ongoing, component-level WCAG 2.2 audit. Automated Playwright/axe-core tests were run on December 7, 2026. Manual testing was conducted from December 7–9, 2026, and included keyboard testing, VoiceOver, WCAG Color Contrast Checker, screen magnification, and operating the slider with mouse, keyboard, and a mobile touchscreen. ARC Toolkit findings are identified alongside related issues below. Findings from different sources may overlap; this report distinguishes their sources and does not present any single tool as a complete WCAG assessment.
 
 ---
 
 ## 1. Executive Summary
 
-| Test Case | Chromium | Firefox | WebKit | Status |
-| :--- | :---: | :---: | :---: | :--- |
-| **Automated WCAG 2.2 Scan (`axe-core`)** | ❌ Failed | ❌ Failed | ❌ Failed | 2 violation rules found (7 total DOM nodes); no `target-size` violation reported |
-| **Keyboard Accessibility & Focus Management** | ✅ Passed | ✅ Passed | ✅ Passed | Passed for tested navigation controls |
+Automated Playwright/axe-core checks ran in Chromium, Firefox, and WebKit on December 7. Manual tests from December 7–9 were broader than keyboard operation: they included VoiceOver, the WCAG Color Contrast Checker for contrast criteria, screen magnification, and mouse, keyboard, and touchscreen use on a mobile device.
 
 - **Total Run Time:** `15.0s` (`3 passed`, `3 failed`; two accessibility tests in each of three browsers).
-- **Keyboard Accessibility** (`Tab` / `Shift+Tab` / `Enter` across pagination dots, `Next`, and `Previous` controls) passed in all three browser engines.
+- **Keyboard Accessibility:** Playwright checks of `Tab` / `Shift+Tab` / `Enter` across pagination dots, `Next`, and `Previous` passed in all three browser engines. Manual keyboard testing also covered the gallery and found issues with the skip link, focus order, and visible focus; see Section 2.
 - **Automated axe-core Scan** failed identically across Chromium, Firefox, and WebKit due to `aria-hidden-focus` and `button-name`, affecting 7 DOM nodes. The scan explicitly enabled the WCAG 2.2 AA `target-size` rule; it reported no violation for that rule.
-- **ARC Toolkit** reported additional issue categories beyond axe-core. Several findings overlap with the axe-core results (`aria-hidden` focusable content and the unnamed expand control); others concern the controls container's ARIA, SVG semantics, duplicate IDs, and an image in the tab order. See Section 4 for details and source attribution.
-- **Manual keyboard review** found a broken “Skip image gallery” link, focus stops on every slide including hidden ones before the controls, and no visible focus indicator on Next, Previous, or Close when expanded. See Section 5.
-- **Overall WCAG 2.2 result:** the tested page/component does **not** pass this audit. Findings include failures involving images of text, animation from interactions, bypassing blocks, focus order, visible focus, target size, and accessible names/roles. Automated and supplied manual/tool results do not cover every criterion; see Section 6 for the full assessment. This is not a full-page conformance claim.
+- **Other manual checks:** VoiceOver could not access the current slide content after a slide change, but correctly announced slide changes. WCAG Color Contrast Checker found no contrast violations in the criteria assessed. Screen magnification and mobile input testing were also included. See Section 2 for the issues found and Section 3 for the complete criterion-by-criterion assessment.
+- **Overall WCAG 2.2 result:** the tested component does **not** pass this audit. Findings include unavailable active-slide content in VoiceOver, text embedded in product screenshots, animation that cannot be disabled, a broken skip link, focus-order and focus-indicator failures, undersized controls, and accessible-name/ARIA issues. This is a component-level audit, not a full-page conformance claim.
 
----
-
-## 2. Detailed Playwright & Axe-Core Findings
-
-### 🔴 Violation 1: `aria-hidden-focus` (Impact: Serious)
-* **Rule ID:** `aria-hidden-focus`
-* **WCAG Criterion:** `4.1.2 Name, Role, Value` (Level A)
-* **Reference:** [Deque University — aria-hidden-focus](https://dequeuniversity.com/rules/axe/4.12/aria-hidden-focus?application=playwright)
-
-#### Problem Description
-Inactive slide containers carry `aria-hidden="true"` and `tabindex="-1"`, yet contain descendant elements that remain keyboard-focusable (`tabindex="0"` or enabled `<button>`). Screen reader users and keyboard users can reach interactive or focusable elements inside containers hidden from the accessibility tree.
-
-#### Affected Elements (6 nodes)
-1. **Video Cookie Consent CTA Button (`#tns1-item1`)**:
-   ```html
-   <div class="gallery-slider-item-container gallery-slider-item-container-video tns-item" id="tns1-item1" aria-hidden="true" tabindex="-1">
-     ...
-     <button class="cookie-cta-button btn btn-secondary" data-accept-cookie="YouTube Video" title="Load video" type="button">
-   ```
-2. **Product Gallery Images (`#tns1-item2` through `#tns1-item6`)**:
-   ```html
-   <div class="gallery-slider-item-container tns-item" id="tns1-item2" aria-hidden="true" tabindex="-1">
-     ...
-     <img class="img-fluid gallery-slider-image magnifier-image js-magnifier-image" tabindex="0" ...>
-   ```
-
-#### Remediation Guidance
-- Apply `tabindex="-1"` (or `disabled` / `inert` on the inactive slide container) to focusable elements inside off-screen/inactive slides while `aria-hidden="true"` is set, and restore focusability only when the slide becomes active.
-
----
-
-### 🔴 Violation 2: `button-name` (Impact: Critical)
-* **Rule ID:** `button-name`
-* **WCAG Criterion:** `4.1.2 Name, Role, Value` (Level A) (also impacts `1.1.1 Non-text Content`)
-* **Reference:** [Deque University — button-name](https://dequeuniversity.com/rules/axe/4.12/button-name?application=playwright)
-
-#### Problem Description
-The gallery expand/fullscreen trigger button has no visible text, `aria-label`, `aria-labelledby`, or `title` attribute. Screen readers announce it only as an unlabeled button.
-
-#### Affected Element (1 node)
-```html
-<button class="btn btn-secondary base-slider-custom-controls-expand gallery-slider-custom-controls-expand" data-image-gallery-expand="">
-```
-
-#### Remediation Guidance
-- Add a descriptive `aria-label` (for example, `aria-label="Expand image gallery"`) or visually hidden text (`<span class="visually-hidden">Expand image gallery</span>`).
-- *(Note: Hidden zoom modal buttons `.js-image-zoom-out`, `.js-image-zoom-reset`, and `.js-image-zoom-in` inside `.zoom-modal` also lack `aria-label` in the DOM and will trigger the same issue once the modal opens.)*
-
----
-
-### 🟡 Incomplete / Needs Review (`axe-core`)
-* **`aria-prohibited-attr`** (1 node): `<div class="gallery-slider-controls" aria-label="Carousel Navigation">` sets `aria-label` on a generic `<div>` without an explicit ARIA `role`. Assign an appropriate role (e.g., `role="group"`) or remove the unused `aria-label`.
-
----
-
-## 3. Keyboard Navigation Test Results
+### Short keyboard test summary
 
 | Sequence Step | Expected Behavior | Observed Active Element / Behavior | Result |
 | :--- | :--- | :--- | :---: |
@@ -90,59 +33,61 @@ The gallery expand/fullscreen trigger button has no visible text, `aria-label`, 
 
 ---
 
-## 4. ARC Toolkit Findings
+## 2. Accessibility Issues Found
 
-The ARC Toolkit findings below were supplied from a separate browser-extension review. They overlap with axe-core on hidden focusable slide content and the unnamed expand control, and add other issue types. ARC labels some items against WCAG 2.1; the same success criteria are assessed here within the WCAG 2.2 audit.
+The issues below consolidate the Playwright/axe-core, ARC Toolkit, VoiceOver, and manual keyboard findings. Related findings from different tools are grouped together, and each item lists the WCAG criteria it affects.
 
-### 4.1 ARIA label on a generic element (WCAG 2.2 SC 4.1.2, A)
+### 2.1 Active slide content is unavailable to VoiceOver (SC 1.3.1, A)
 
-ARC reports `aria-label` on the generic `.gallery-slider-controls` element, which has no role that supports the attribute. Give the container an appropriate semantic role such as `role="group"` (or use a suitably labelled navigation landmark), or remove the label if it is unnecessary.
+After changing slides, VoiceOver cannot access the current slide's content, such as its image. This means the active view's content and relationships are not properly available in the accessibility tree. Update the carousel's active-slide semantics and state so screen-reader users can reach and read the active slide after each change.
 
-### 4.2 Focusable content inside hidden slides (WCAG 2.2 SC 4.1.2, A)
+### 2.2 Hidden slides still contain focusable elements (SC 2.4.3, A; SC 4.1.2, A)
 
-ARC lists the video slide and five image slides with `aria-hidden="true"` while descendants remain focusable. This overlaps with axe-core's `aria-hidden-focus` result. Make inactive slides and their descendants unavailable to keyboard focus, for example with `inert`, and restore interaction only for the active slide.
+Playwright/axe-core found six focusable descendants inside inactive slides marked `aria-hidden="true"`: the video consent button and five product images with `tabindex="0"`. ARC also flagged these nodes. The images are in the tab order without an interactive role. Manual keyboard testing found that focus moves from the skip link through all slides, including hidden slides, before reaching Expand and Next.
 
-### 4.3 Expand button and its SVG lack an accessible name (WCAG 2.2 SC 4.1.2, A; SC 1.1.1, A)
+Keep inactive slides and their descendants out of the accessibility tree and tab order together (for example, use `inert` on inactive slide containers). If an image activates zoom, expose that action as a named, keyboard-operable control. Manual keyboard testing confirmed the resulting focus order currently passes through every slide, including hidden slides, before reaching Expand and Next. After the visible slide, users should be able to reach gallery controls without tabbing through hidden slides.
 
-The expand button has no programmatic name, and its SVG is its only content but is also unnamed. Add a clear accessible name to the button, such as `aria-label="Expand image gallery"`. Treat the SVG as decorative with `aria-hidden="true"`; if it conveys information independently, provide an image role and accessible name instead. The unnamed button overlaps with axe-core's `button-name` finding.
+### 2.3 Expand control and icons lack accessible names or semantics (SC 1.1.1, A; SC 1.3.6, AAA; SC 4.1.2, A)
 
-### 4.4 Image in the tab order without a role (WCAG 2.2 SC 4.1.2, A)
+The gallery expand/fullscreen button has no accessible name; axe-core reports `button-name`, and ARC reports the same control and its SVG as unnamed. ARC also flags the left/right chevron SVGs for lacking image semantics. Add a descriptive name to the expand button (for example, “Expand image gallery”). Treat decorative SVGs as hidden from assistive technology; if an SVG conveys information independently, give it image semantics and an accessible name. Zoom modal controls also appear to lack names in the DOM and should be checked when the modal is open.
 
-ARC flags an image with `tabindex="0"` but no interactive role. If the image is not interactive, remove it from the tab order. If it activates zoom, expose that action as a keyboard-operable control, preferably a button with an accessible name.
+### 2.4 Controls container uses an unsupported ARIA label (SC 4.1.2, A)
 
-### 4.5 Duplicate SVG ID (WCAG 2.2 SC 4.1.2, A)
+The `.gallery-slider-controls` generic `<div>` has `aria-label="Carousel Navigation"` without a role that supports the attribute. Give the container an appropriate semantic role, such as `role="group"` or a suitably labelled navigation landmark, or remove the label if it is unnecessary.
 
-ARC reports a duplicate `meteor-icon-kit__regular-chevron-left-s` ID on an SVG. Make IDs unique wherever multiple inline icons are rendered; remove the IDs if they are not needed for references.
+### 2.5 Duplicate SVG ID (SC 4.1.2, A)
 
-### 4.6 SVG icons without image semantics (WCAG 2.2 SC 1.1.1, A)
+ARC found duplicate `meteor-icon-kit__regular-chevron-left-s` IDs on inline SVGs. Make IDs unique or remove them if they are not needed for references.
 
-ARC identifies the expand, left-chevron, and right-chevron SVGs as lacking an image role. First determine whether each icon is decorative or meaningful. Hide decorative SVGs from assistive technology and ensure their containing buttons have names; for an informative SVG, use `role="img"` with an accessible name.
+### 2.6 Product screenshots use text as images (SC 1.4.5, AA; SC 1.4.9, AAA)
+
+Product screenshots contain substantial small interface/settings text that can be presented as text, with no equivalent text description. This audit conservatively marks SC 1.4.5 as **Not Met**, even if the visual appearance of the Shopware UI is considered essential. SC 1.4.9 is also **Not Met** because the AAA criterion has no essential exception for images of text.
+
+Replace or supplement the screenshot text with scalable HTML text, for example a list of options and configuration steps in the slide description or beside the gallery. Keep screenshots as visual supplements and provide an appropriate text alternative for the image itself under SC 1.1.1. If an instructional video covers the same path, make sure the configuration steps are also available as text on the page.
+
+### 2.7 Slide transition animation cannot be disabled (SC 2.3.3, AAA)
+
+Manual testing found that every `Next`/`Previous` activation animates the slide transition. Enabling `prefers-reduced-motion: reduce` does not disable the movement, and no other mechanism is available to turn off the animation. Respect the reduced-motion preference and provide a control for turning off non-essential motion.
+
+### 2.8 “Skip image gallery” link does not work (SC 2.4.1, A)
+
+The “Skip image gallery” link points to `#content-after-target-018ee0a0135271bdb1f1d9b03b29fe8e`, but no element has that ID. Add the referenced ID to the intended destination after the gallery and verify that activating the link moves keyboard users there.
+
+### 2.9 Gallery controls have no visible keyboard focus (SC 2.4.7, AA; SC 2.4.13, AAA)
+
+Manual keyboard review found no visible focus indicator on Next, Previous, or Close when the gallery is expanded. This fails SC 2.4.7. The absence of any indicator also means its area and contrast cannot meet SC 2.4.13. Add a visible `:focus-visible` indicator for these controls that meets both criteria.
+
+### 2.10 Some controls are smaller than the AAA target size (SC 2.5.5, AAA)
+
+The pagination dots measure `16×16` px and the expand button measures `42×40` px, both below the `44×44` px target size. Previous/Next controls measure `48×48` px and pass. Increase the undersized targets or provide qualifying spacing.
 
 ---
 
-## 5. Manual Keyboard Tests
-
-The keyboard findings below were supplied for this report. The test date and browser were not provided.
-
-### 5.1 Broken “Skip image gallery” link (WCAG 2.2 SC 2.4.1, A)
-
-The link text is “Skip image gallery” and its `href` points to `#content-after-target-018ee0a0135271bdb1f1d9b03b29fe8e`, but no element on the page has that ID. Activating the link therefore does not bypass the gallery. Add the referenced ID to the intended destination after the gallery and verify keyboard activation moves the user there.
-
-### 5.2 Focus order includes hidden slides (WCAG 2.2 SC 2.4.3, A; related SC 4.1.2, A)
-
-The observed sequence is the skip link, every slide (including slides that are not visible), then Expand and Next. After the visible slide, users should be able to move to the gallery controls without tabbing through all hidden slides. Remove inactive slides and their descendants from the tab order (for example, with `inert`) and retest the complete sequence.
-
-### 5.3 No visible focus indicator on gallery controls (WCAG 2.2 SC 2.4.7, AA; follow-up for SC 2.4.13, AAA)
-
-No visible keyboard focus was observed on Next, Previous, or Close when the gallery is expanded, so SC 2.4.7 is not met. The lack of any visible indicator also means SC 2.4.13 is not met: the indicator cannot meet the required minimum area or contrast when it is absent. Add a visible `:focus-visible` indicator that meets both criteria.
-
----
-
-## 6. Complete WCAG 2.2 Success Criteria Assessment
+## 3. Complete WCAG 2.2 Success Criteria Assessment
 
 > [!NOTE]
 > The table below lists **all 86 active WCAG 2.2 success criteria** (plus `4.1.1 Parsing`, which was removed in WCAG 2.2).
-> Statuses reflect **component-level observations** on `[data-gallery-slider="true"]` from axe-core scans, Playwright keyboard accessibility checks, the supplied ARC Toolkit findings, and DOM inspection. The automated scan selects WCAG 2.0 and 2.1 A/AA tags and the WCAG 2.2 AA tag; axe-core's `target-size` rule is enabled explicitly because it is disabled by default. This does not assess every success criterion. Manual review is still required, and this report is not a WCAG conformance claim:
+> Statuses reflect **component-level observations** on `[data-gallery-slider="true"]` from axe-core scans, Playwright keyboard accessibility checks, ARC Toolkit, VoiceOver, WCAG Color Contrast Checker, screen magnification, mobile input checks, and DOM inspection. The automated scan selects WCAG 2.0 and 2.1 A/AA tags and the WCAG 2.2 AA tag; axe-core's `target-size` rule is enabled explicitly because it is disabled by default. This does not assess every success criterion. Manual review is still required, and this report is not a WCAG conformance claim:
 > - **Met**: No violation was found in the cited automated checks or manual review for the criterion.
 > - **Not Met**: Verified failure observed in automated scans, ARC findings, or manual keyboard review.
 > - **Not Tested**: The available evidence is insufficient to determine whether the criterion is met.
@@ -256,7 +201,7 @@ No visible keyboard focus was observed on Next, Previous, or Close when the gall
 
 ---
 
-## 7. Summary of WCAG 2.2 Compliance Status
+## 4. Summary of WCAG 2.2 Compliance Status
 
 | Status | Count | Criteria |
 | :--- | :---: | :--- |
@@ -271,15 +216,17 @@ ARC adds detail to the **Not Met** criteria `1.1.1` and `4.1.2`, including SVG s
 
 ---
 
-## 8. Top Remediation Priorities
+## 5. Top Remediation Priorities
 
-1. **Repair the Skip Link (`2.4.1`):** Add the link's fragment ID to the intended destination after the gallery and verify that activation moves keyboard users there.
-2. **Keep Hidden Slides Out of the Tab Order (`2.4.3`, `4.1.2` — Serious):** Use `inert` or remove descendants from the tab order while slides have `aria-hidden="true"`; restore interaction only for the active slide so focus reaches Expand and Next immediately after the visible slide.
-3. **Add Visible Focus Indicators (`2.4.7`, `2.4.13`):** Provide a clear, high-contrast `:focus-visible` style for Next, Previous, and Close in the expanded gallery.
-4. **Replace or Supplement Images of Text (`1.4.5`, `1.4.9`):** Present screenshot text as scalable HTML, for example as a list of options and configuration steps in the slide description or beside the gallery. Keep screenshots as visual supplements with appropriate `alt` text for `1.1.1`. If an instructional video covers the same path, ensure the configuration steps are also clearly available as text on the page.
-5. **Respect Reduced Motion (`2.3.3`):** Disable or substantially reduce slide transition animation when `prefers-reduced-motion: reduce` is active, and provide a control to turn off non-essential motion.
-4. **Name the Expand Control and Handle Its SVG (`4.1.2`, `1.1.1` — Critical):** Give `.gallery-slider-custom-controls-expand` an accessible name. Mark its icon decorative if the button name already communicates the action; otherwise give the SVG an accessible image name. Also name zoom controls when the modal is open.
-5. **Give the Controls Container Valid Semantics (`4.1.2`):** Use a labelled `role="group"` or navigation landmark for `.gallery-slider-controls`, or remove its unsupported `aria-label`.
-6. **Correct Image Keyboard Behavior (`4.1.2`):** Remove `tabindex="0"` from non-interactive images. If an image activates zoom, implement it as a named keyboard-operable control.
-7. **Make Inline SVG IDs Unique (`4.1.2`):** Deduplicate `meteor-icon-kit__regular-chevron-left-s` and check other repeated IDs.
-8. **Set SVG Semantics Deliberately (`1.1.1`):** Hide decorative SVGs from assistive technology; give meaningful SVG images `role="img"` and an accessible name.
+1. **Expose the Active Slide to Screen Readers (`1.3.1`):** Update carousel state and semantics so VoiceOver and other screen readers can reach and read the active slide's content after each transition.
+2. **Repair the Skip Link (`2.4.1`):** Add the link's fragment ID to the intended destination after the gallery and verify that activation moves keyboard users there.
+3. **Keep Hidden Slides Out of the Tab Order (`2.4.3`, `4.1.2` — Serious):** Use `inert` or remove descendants from the tab order while slides have `aria-hidden="true"`; restore interaction only for the active slide so focus reaches Expand and Next immediately after the visible slide.
+4. **Add Visible Focus Indicators (`2.4.7`, `2.4.13`):** Provide a clear, high-contrast `:focus-visible` style for Next, Previous, and Close in the expanded gallery.
+5. **Replace or Supplement Images of Text (`1.4.5`, `1.4.9`):** Present screenshot text as scalable HTML, for example as a list of options and configuration steps in the slide description or beside the gallery. Keep screenshots as visual supplements with appropriate `alt` text for `1.1.1`. If an instructional video covers the same path, ensure the configuration steps are also clearly available as text on the page.
+6. **Respect Reduced Motion (`2.3.3`):** Disable or substantially reduce slide transition animation when `prefers-reduced-motion: reduce` is active, and provide a control to turn off non-essential motion.
+7. **Name the Expand Control and Handle Its SVG (`4.1.2`, `1.1.1`, `1.3.6` — Critical):** Give `.gallery-slider-custom-controls-expand` an accessible name. Mark its icon decorative if the button name already communicates the action; otherwise give the SVG an accessible image name. Also name zoom controls when the modal is open.
+8. **Give the Controls Container Valid Semantics (`4.1.2`):** Use a labelled `role="group"` or navigation landmark for `.gallery-slider-controls`, or remove its unsupported `aria-label`.
+9. **Correct Image Keyboard Behavior (`4.1.2`):** Remove `tabindex="0"` from non-interactive images. If an image activates zoom, implement it as a named keyboard-operable control.
+10. **Increase Undersized Targets (`2.5.5`):** Enlarge pagination dots and Expand, or provide qualifying spacing.
+11. **Make Inline SVG IDs Unique (`4.1.2`):** Deduplicate `meteor-icon-kit__regular-chevron-left-s` and check other repeated IDs.
+12. **Set SVG Semantics Deliberately (`1.1.1`):** Hide decorative SVGs from assistive technology; give meaningful SVG images `role="img"` and an accessible name.

@@ -1,6 +1,7 @@
 # Shopware Product Slider Accessibility Audit Report (WCAG 2.2)
 
 **Automated test date:** December 7, 2026
+
 **Manual test period:** December 7–9, 2026
 **Target URL:** [Shopware Store Product Page](https://store.shopware.com/en/xante74111331689m/last-seen-products-slider.html)  
 **Target Component:** `[data-gallery-slider="true"]`  
@@ -12,7 +13,7 @@
 
 ## 1. Executive Summary
 
-Automated Playwright tests were run on December 7, 2026. Manual testing took place on December 7–9, 2026.
+This is a component-level audit, not a full-page conformance claim. See Section 2 for the issues found and Section 3 for the full criterion-by-criterion assessment.
 
 ### Automated accessibility scan
 
@@ -40,9 +41,9 @@ Playwright automated keyboard checks used `Tab`, `Shift+Tab`, and `Enter` to exe
 
 ### Other manual checks and overall result
 
-Manual testing included VoiceOver, WCAG Color Contrast Checker for contrast criteria, screen magnification, and operating the slider with a mouse, keyboard, and mobile touchscreen. VoiceOver correctly announces slide changes, but cannot access the current slide's content after a transition. The contrast checker found no violations in the contrast criteria assessed. See Section 2 for the issues found and Section 3 for the full criterion-by-criterion assessment.
+Manual testing included VoiceOver, WCAG Color Contrast Checker for contrast criteria, screen magnification, and operating the slider with a mouse, keyboard, and mobile touchscreen. VoiceOver correctly announces slide changes, but cannot access the current slide's content after a transition. The contrast checker found no violations in the contrast criteria assessed.
 
-The tested component does **not** pass this audit. Findings include unavailable active-slide content in VoiceOver, text embedded in product screenshots, animation that cannot be disabled, a broken skip link, focus-order and focus-indicator failures, undersized controls, and accessible-name/ARIA issues. This is a component-level audit, not a full-page conformance claim.
+The tested component does **not** pass this audit. Findings include unavailable active-slide content in VoiceOver, text embedded in product screenshots, animation that cannot be disabled, a broken skip link, focus-order and focus-indicator failures, undersized controls, and accessible-name/ARIA issues.
 
 ---
 
@@ -72,7 +73,7 @@ ARC found duplicate `meteor-icon-kit__regular-chevron-left-s` IDs on inline SVGs
 
 ### 2.6 Product screenshots use text as images (SC 1.4.5, AA; SC 1.4.9, AAA)
 
-Product screenshots contain substantial small interface/settings text that can be presented as text, with no equivalent text description. This audit conservatively marks SC 1.4.5 as **Not Met**, even if the visual appearance of the Shopware UI is considered essential. SC 1.4.9 is also **Not Met** because the AAA criterion has no essential exception for images of text. People with low vision may be unable to enlarge or reflow the embedded text clearly; screen-reader and text-to-speech users cannot select or read the individual settings as page text.
+Product screenshots contain substantial small interface/settings text that can be presented as text, with no equivalent text description. People with low vision may be unable to enlarge or reflow the embedded text clearly; screen-reader and text-to-speech users cannot select or read the individual settings as page text.
 
 ### 2.7 Slide transition animation cannot be disabled (SC 2.3.3, AAA)
 
@@ -220,8 +221,6 @@ The pagination dots measure `16×16` px and the expand button measures `42×40` 
 | **N/A** | **46** | `1.4.12` (no text in the slider), `2.5.3` (no visible text labels on applicable controls), plus media, form/auth, page-level, and timing criteria not present or applicable to the audited content *(plus `4.1.1` removed in WCAG 2.2)* |
 
 *(Counts total 86 active WCAG 2.2 criteria: 12 + 26 + 2 + 46 = 86.)*
-
-*Counts refer to success criteria, not the number of individual findings reported by the tools.*
 
 ---
 

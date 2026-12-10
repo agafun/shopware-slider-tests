@@ -12,8 +12,6 @@
 
 ## 1. Executive Summary
 
-This is a component-level audit, not a full-page conformance claim. See Section 2 for the issues found and Section 3 for the full criterion-by-criterion assessment.
-
 ### Automated accessibility scan
 
 The Playwright suite ran an axe-core scan scoped to the slider in Chromium, Firefox, and WebKit. Each browser found the same two violation rules (`aria-hidden-focus` and `button-name`), affecting seven DOM nodes. The WCAG 2.2 AA `target-size` rule was explicitly enabled and reported no violation.
@@ -42,7 +40,7 @@ Playwright automated keyboard checks used `Tab`, `Shift+Tab`, and `Enter` to exe
 
 Manual testing included VoiceOver, WCAG Color Contrast Checker for contrast criteria, screen magnification, and operating the slider with a mouse, keyboard, and mobile touchscreen. VoiceOver correctly announces slide changes, but cannot access the current slide's content after a transition. The contrast checker found no violations in the contrast criteria assessed.
 
-The tested component does **not** pass this audit. Findings include unavailable active-slide content in VoiceOver, text embedded in product screenshots, animation that cannot be disabled, a broken skip link, focus-order and focus-indicator failures, undersized controls, and accessible-name/ARIA issues.
+The tested component does **not** pass this audit. Findings include unavailable active-slide content in VoiceOver, text embedded in product screenshots, animation that cannot be disabled, a broken skip link, focus-order and focus-indicator failures, undersized controls, and accessible-name/ARIA issues. See Section 2 for the issues found and Section 3 for the full criterion-by-criterion assessment.
 
 ---
 

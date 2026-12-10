@@ -1,11 +1,10 @@
 # Shopware Product Slider Accessibility Audit Report (WCAG 2.2)
 
-**Automated test date:** December 7, 2026
-
-**Manual test period:** December 7–9, 2026
-**Target URL:** [Shopware Store Product Page](https://store.shopware.com/en/xante74111331689m/last-seen-products-slider.html)  
-**Target Component:** `[data-gallery-slider="true"]`  
-**Test Runners:** Playwright (`chromium`, `firefox`, `webkit`) + `@axe-core/playwright`  
+- **Automated test date:** December 7, 2026
+- **Manual test period:** December 7–9, 2026
+- **Target URL:** [Shopware Store Product Page](https://store.shopware.com/en/xante74111331689m/last-seen-products-slider.html)
+- **Target Component:** `[data-gallery-slider="true"]`
+- **Test Runners:** Playwright (`chromium`, `firefox`, `webkit`) + `@axe-core/playwright`
 
 **Audit context and sources:** This is a component-level WCAG 2.2 audit. Automated Playwright/axe-core tests were run on December 7, 2026. Manual testing was conducted from December 7–9, 2026, and included keyboard testing, VoiceOver, WCAG Color Contrast Checker, screen magnification, and operating the slider with mouse, keyboard, and a mobile touchscreen. ARC Toolkit findings are identified alongside related issues below. Findings from different sources may overlap; this report distinguishes their sources and does not present any single tool as a complete WCAG assessment.
 
